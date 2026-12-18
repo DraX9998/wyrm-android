@@ -875,7 +875,13 @@ static void think(game_data* gdata, int follow_circle) {
   if (B.state == BOT_CIRCLE) {
     B.boost = false;
     coil(gdata);
-  } else if (dodge(gdata) || surrounded(gdata)) {
+  } else if (dodge(gdata) ||
+             (B.len_score < follow_circle && surrounded(gdata))) {
+    /*
+     * Once the circle threshold is reached, nearby snakes must not trigger
+     * the wide-gap retreat. Keep the direct collision dodge as a last-resort
+     * safeguard, but do not abandon the move toward the circle for proximity.
+     */
     if (B.action_at) B.action_at = now + NTL_DANGER_MS;
   } else {
     if (B.len_score > follow_circle) B.state = BOT_TOCIRCLE;
