@@ -114,7 +114,7 @@ def write_c_header(policy: dict, path: str) -> None:
     """Export the trained policy as a compile-time C header for Android."""
     def matrix(name: str, rows: list[list[float]]) -> str:
         body = ",\n".join("  {" + ", ".join(f"{v:.9g}f" for v in row) + "}" for row in rows)
-        return f"static const float {name}[{len(rows)}][{len(rows[0])}] = {\n{body}\n};\n"
+        return f"static const float {name}[{len(rows)}][{len(rows[0])}] = {{\\n{body}\\n}};\\n"
     def vector(name: str, values: list[float]) -> str:
         return f"static const float {name}[{len(values)}] = {{" + ", ".join(f"{v:.9g}f" for v in values) + "};\n"
     content = (
