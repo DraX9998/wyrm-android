@@ -7,6 +7,7 @@ on:
       - feature/treinador-ia-do-zero
     paths:
       - 'app/src/**'
+      - 'tools/**'
       - 'android/**'
       - 'build.py'
       - '.github/workflows/treinador-ia-apk.yml'
@@ -47,6 +48,17 @@ jobs:
           SLANGC="$(find "$RUNNER_TEMP/slang" -type f -name slangc -print -quit)"
           test -n "$SLANGC"
           echo "$(dirname "$SLANGC")" >> "$GITHUB_PATH"
+
+      - name: Train experimental neural policy (isolated simulator)
+        run: python3 tools/train_neural_policy.py --generations 40 --population 24 --output artifacts/wyrm-neural-policy.json
+
+      - name: Upload experimental neural model
+        uses: actions/upload-artifact@v4
+        with:
+          name: Wyrm-Neural-Policy-Experimental
+          path: artifacts/wyrm-neural-policy.json
+          if-no-files-found: error
+          retention-days: 14
 
       - name: Compile Vulkan shaders
         run: python3 build.py 2
