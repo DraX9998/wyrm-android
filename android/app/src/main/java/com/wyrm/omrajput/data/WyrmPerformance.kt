@@ -232,9 +232,10 @@ object WyrmPerformance {
         val display = runCatching {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) activity.display else @Suppress("DEPRECATION") activity.windowManager.defaultDisplay
         }.getOrNull() ?: return 60
-        val current = display.mode
+        // Some vendor ROMs expose the high-refresh mode with a different
+        // physical mode descriptor while the app is starting/orienting.
+        // Restricting this list to the current mode can hide 90 Hz entirely.
         val best = display.supportedModes
-            .filter { it.physicalWidth == current.physicalWidth && it.physicalHeight == current.physicalHeight }
             .maxOfOrNull { it.refreshRate } ?: display.refreshRate
         return best.roundToInt().coerceAtLeast(30)
     }
