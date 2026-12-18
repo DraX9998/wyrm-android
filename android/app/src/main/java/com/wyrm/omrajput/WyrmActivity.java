@@ -1136,12 +1136,27 @@ public final class WyrmActivity extends SDLActivity {
         pushEngineFramePolicy();
         Log.i(TAG, "Performance: cap=" + cap + " display=" + displayHz + " Hz");
         frameRateHz = displayHz;
+        applyWindowFrameRate(displayHz);
         frameRateHandler.removeCallbacks(frameRateRequest);
         frameRateHandler.post(frameRateRequest);
         watchDisplayRate();
     }
 
+    /** Ask Android to select the requested display mode for this app window too. */
+    private void applyWindowFrameRate(float rate) {
+        if (rate <= 0f) return;
+        try {
+            WindowManager.LayoutParams attributes = getWindow().getAttributes();
+            attributes.preferredRefreshRate = rate;
+            getWindow().setAttributes(attributes);
+            Log.i(TAG, "Performance: window preferred refresh rate=" + rate + " Hz");
+        } catch (RuntimeException e) {
+            Log.w(TAG, "Performance: window refresh-rate request refused", e);
+        }
+    }
+
     private void requestDisplayFrameRate() {
+        applyWindowFrameRate(frameRateHz);
         frameRateTries = 0;
         frameRateHandler.removeCallbacks(frameRateRequest);
         frameRateHandler.post(frameRateRequest);
