@@ -343,9 +343,8 @@ class WyrmOverlay(private val activity: Activity) :
     }
 
     /** Which Compose screen the engine says we are on. */
-    private var route by mutableStateOf(
-        if (repository.hasSession) Route.HOME else Route.AUTH
-    )
+    // Test build: open the game directly; account features remain unavailable without a session.
+    private var route by mutableStateOf(Route.HOME)
     private var skinTables by mutableStateOf(SkinTables())
     private var skinState by mutableStateOf(SkinState())
 
@@ -5029,7 +5028,8 @@ class WyrmOverlay(private val activity: Activity) :
             // Share run leaves the lobby first; the engine then reports its
             // title screen, which means Home everywhere else but not here.
             if (next == Route.HOME && route == Route.TRAIL_SHARE) return@runOnUiThread
-            route = if (next == Route.HOME && !repository.hasSession) Route.AUTH else next
+            // Test build: do not send players back to sign-in when the engine returns Home.
+            route = next
             if (route == Route.LOBBY) watchLobbyArena()
             else lobbyJob?.cancel()
             if (route == Route.PROFILE) refreshProfile()
