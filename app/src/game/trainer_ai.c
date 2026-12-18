@@ -112,7 +112,18 @@ void trainer_ai_adjust_goal(game_data* gdata, int player_id,
         double py = me->yy + sa * distance;
         double clearance = sqrt(trainer_dist2(px, py, head_x, head_y)) -
                            own_width - other_width;
-        score -= trainer_clearance_penalty(clearance) * (1.0 + 0.25 * step);
+        /*
+         * Do not retreat just because another snake is nearby.
+         * React strongly only when the projected paths are close to contact.
+         * This keeps the bot assertive while preserving last-moment safety.
+         */
+        if (clearance < 18.0) {
+          score -= 1400.0 * (1.0 + 0.20 * step);
+        } else if (clearance < 45.0) {
+          score -= 420.0 * (1.0 + 0.15 * step);
+        } else if (clearance < 85.0) {
+          score -= 85.0 * (1.0 + 0.10 * step);
+        }
       }
 
       int body_count = tdarray_length(other->pts);
@@ -186,7 +197,8 @@ void trainer_ai_adjust_goal(game_data* gdata, int player_id,
       rel = atan2(sin(rel), cos(rel));
       double clearance = sqrt(rx * rx + ry * ry) - own_width -
                          14.6 * fmax(1.0, other->sc);
-      double danger = fmax(0.0, 1.0 - fmax(0.0, clearance) / 280.0);
+      /* Nearby snakes are not automatically a threat; flag only close approaches. */
+      double danger = fmax(0.0, 1.0 - fmax(0.0, clearance) / 100.0);
       if (rel < 0.0 && rel > -1.2) left_danger = fmax(left_danger, danger);
       if (rel > 0.0 && rel < 1.2) right_danger = fmax(right_danger, danger);
     }
