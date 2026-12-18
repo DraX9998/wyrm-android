@@ -160,7 +160,7 @@ def main() -> None:
     avg_score, avg_food, avg_steps = evaluate(best, args.seed+990000, episodes=32)
     payload = {
         "format": "wyrm-neural-policy-v1",
-        "description": "Experimental policy trained in an isolated snake-like simulator; not yet wired into live Wyrm.",
+        "description": "Experimental policy trained in an isolated snake-like simulator and compiled into the Wyrm Android steering policy; simulator-to-live-game transfer still requires gameplay validation.",
         "inputs": INPUTS, "hidden": HIDDEN, "outputs": OUTPUTS,
         "training": {"seed": args.seed, "generations": args.generations,
                      "population": args.population, "best_fitness": best_fitness},
