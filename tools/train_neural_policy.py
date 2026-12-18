@@ -3,8 +3,8 @@
 
 This is deliberately an isolated top-down snake-like simulator, not the live
 Wyrm engine. It evolves a tiny neural policy and exports portable JSON weights.
-The exported model is a research artifact until a separate C inference adapter
-is integrated and validated against real Wyrm game state.
+The exported model is consumed by the Wyrm C steering adapter. Training still uses
+an isolated simulator, so transfer to live matches requires gameplay validation.
 """
 from __future__ import annotations
 
@@ -140,9 +140,19 @@ def main() -> None:
     parser.add_argument("--seed", type=int, default=20261217)
     parser.add_argument("--output", default="artifacts/wyrm-neural-policy.json")
     parser.add_argument("--header", default="app/src/game/trainer_ai_policy.h")
+    parser.add_argument("--resume", default=None, help="previous policy JSON to continue training")
     args = parser.parse_args()
     rng = random.Random(args.seed)
     best = new_policy(rng)
+    if args.resume and Path(args.resume).is_file():
+        try:
+            previous = json.loads(Path(args.resume).read_text(encoding="utf-8"))
+            weights = previous.get("weights", {})
+            if all(key in weights for key in ("w1", "b1", "w2", "b2")):
+                best = weights
+                print(f"resumed={args.resume}")
+        except (OSError, ValueError, TypeError) as exc:
+            print(f"resume_skipped={exc}")
     best_fitness = float("-inf")
 
     for generation in range(1, args.generations+1):
