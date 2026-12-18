@@ -154,14 +154,15 @@ def main() -> None:
         except (OSError, ValueError, TypeError) as exc:
             print(f"resume_skipped={exc}")
     best_fitness = float("-inf")
+    # Use one fixed arena seed set for all generations.
+    generation_seed = args.seed + 500000
 
     for generation in range(1, args.generations+1):
         candidates = [best] + [mutate(best, rng, max(0.04, 0.22*(1-generation/(args.generations+2))))
                                for _ in range(args.population-1)]
         # Evaluate every candidate on identical seeds so level difficulty does not
         # decide which weights survive a generation.
-        # Keep the fitness seed set fixed across generations. Otherwise a candidate\n        # can appear better merely because it received an easier random arena.\n        generation_seed = args.seed + 500000
-        ranked = sorted(((evaluate(p, generation_seed)[0], p)
+        # Keep the fitness seed set fixed across generations. Otherwise a candidate\n        # can appear better merely because it received an easier random arena.\n        ranked = sorted(((evaluate(p, generation_seed)[0], p)
                          for p in candidates), key=lambda item: item[0], reverse=True)
         if ranked[0][0] > best_fitness:
             best_fitness, best = ranked[0]
