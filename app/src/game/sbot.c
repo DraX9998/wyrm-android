@@ -424,8 +424,10 @@ static void gather(game_data* gdata) {
     double hx = s->xx + cos(s->ehang) * er * g * B.de / 2.0;
     double hy = s->yy + sin(s->ehang) * er * g * B.de / 2.0;
     double hd2 = dist2(B.hx, B.hy, hx, hy);
-    note_sector(hx, hy, hd2, B.ne.r, i);
-    push_se((cpt){hx, hy, hd2, B.ne.r, i, true});
+    /* Enemy head collision radius is that snake's width, not our own
+       NTL danger-circle radius. Using B.ne.r here can mis-size the head. */
+    note_sector(hx, hy, hd2, er, i);
+    push_se((cpt){hx, hy, hd2, er, i, true});
     int pn = tdarray_length(s->pts);
     for (int j = 0; j < pn; j++) {
       body_part* po = s->pts + j;
