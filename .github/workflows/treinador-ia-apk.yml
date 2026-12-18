@@ -50,7 +50,7 @@ jobs:
           echo "$(dirname "$SLANGC")" >> "$GITHUB_PATH"
 
       - name: Train experimental neural policy (isolated simulator)
-        run: python3 tools/train_neural_policy.py --generations 40 --population 24 --output artifacts/wyrm-neural-policy.json
+        run: python3 tools/train_neural_policy.py --generations 40 --population 24 --output artifacts/wyrm-neural-policy.json --header app/src/game/trainer_ai_policy.h
 
       - name: Upload experimental neural model
         uses: actions/upload-artifact@v4
