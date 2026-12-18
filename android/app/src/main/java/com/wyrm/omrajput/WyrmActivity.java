@@ -1142,16 +1142,43 @@ public final class WyrmActivity extends SDLActivity {
         watchDisplayRate();
     }
 
-    /** Ask Android to select the requested display mode for this app window too. */
+    /**
+     * Ask Android for an actual display mode, not only a preferred frame rate.
+     * Some vendor builds (including MIUI variants) ignore preferredRefreshRate
+     * unless the window also names a supported Display.Mode.
+     */
     private void applyWindowFrameRate(float rate) {
         if (rate <= 0f) return;
         try {
+            android.view.Display display = Build.VERSION.SDK_INT >= Build.VERSION_CODES.R
+                    ? getDisplay() : getWindowManager().getDefaultDisplay();
             WindowManager.LayoutParams attributes = getWindow().getAttributes();
             attributes.preferredRefreshRate = rate;
+            if (display != null && Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+                android.view.Display.Mode current = display.getMode();
+                android.view.Display.Mode selected = null;
+                float bestDifference = Float.MAX_VALUE;
+                for (android.view.Display.Mode mode : display.getSupportedModes()) {
+                    if (mode.getPhysicalWidth() != current.getPhysicalWidth()
+                            || mode.getPhysicalHeight() != current.getPhysicalHeight()) continue;
+                    float difference = Math.abs(mode.getRefreshRate() - rate);
+                    if (difference < bestDifference) {
+                        selected = mode;
+                        bestDifference = difference;
+                    }
+                }
+                if (selected != null) {
+                    attributes.preferredDisplayModeId = selected.getModeId();
+                    Log.i(TAG, "Performance: requested display mode=" + selected.getModeId()
+                            + " (" + selected.getRefreshRate() + " Hz)");
+                } else {
+                    Log.w(TAG, "Performance: no same-resolution display mode for " + rate + " Hz");
+                }
+            }
             getWindow().setAttributes(attributes);
             Log.i(TAG, "Performance: window preferred refresh rate=" + rate + " Hz");
         } catch (RuntimeException e) {
-            Log.w(TAG, "Performance: window refresh-rate request refused", e);
+            Log.w(TAG, "Performance: window display-mode request refused", e);
         }
     }
 
