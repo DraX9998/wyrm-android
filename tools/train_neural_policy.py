@@ -66,7 +66,7 @@ def episode(policy: dict, seed: int) -> tuple[float, int, int]:
         dx, dy = food_x-x, food_y-y
         food_bearing = wrap_angle(math.atan2(dy, dx)-heading)
         wall_distance = max(0.0, RADIUS-math.hypot(x, y))
-        left_danger = right_danger = 1.0
+        left_danger = right_danger = 0.0
         for ox, oy, rad in obstacles:
             rel = wrap_angle(math.atan2(oy-y, ox-x)-heading)
             dist = math.hypot(ox-x, oy-y)-rad
