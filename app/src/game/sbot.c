@@ -466,12 +466,23 @@ static bool dodge(game_data* gdata) {
    * reaction margin. This keeps the head protected while allowing the body
    * to travel close alongside another snake.
    */
-  circ head_hitbox = rcirc(B.hx + B.fx, B.hy + B.fy, B.radius * 1.10);
+  /*
+   * Use the interpolated head position, but keep a wider safety envelope than
+   * the previous 1.10 multiplier. The previous envelope was too tight for
+   * network/frame movement and could let the head enter an enemy body before
+   * the next steering update. This is still a steering margin, not the
+   * server's authoritative hitbox.
+   */
+  circ head_hitbox = rcirc(B.hx + B.fx, B.hy + B.fy, B.radius * 1.35);
+  circ projected_head = rcirc(B.hx + B.fx + B.ca * B.radius * 2.0,
+                               B.hy + B.fy + B.sa * B.radius * 2.0,
+                               B.radius * 1.20);
   for (int i = 0; i < B.se_n; i++) {
     cpt* p = B.se + i;
     hit h;
-    circ obstacle = rcirc(p->x, p->y, p->r * 1.10);
-    if (circles_touch(head_hitbox, obstacle, &h) && in_front(h)) {
+    circ obstacle = rcirc(p->x, p->y, p->r * 1.15);
+    if ((circles_touch(head_hitbox, obstacle, &h) ||
+         circles_touch(projected_head, obstacle, &h)) && in_front(h)) {
       B.boost = p->si >= 0 && p->head && gdata->data.snakes[p->si].sp > 10.0f;
       avoid(h);
       return true;
