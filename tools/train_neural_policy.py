@@ -162,8 +162,12 @@ def main() -> None:
                                for _ in range(args.population-1)]
         # Evaluate every candidate on identical seeds so level difficulty does not
         # decide which weights survive a generation.
-        # Keep the fitness seed set fixed across generations. Otherwise a candidate\n        # can appear better merely because it received an easier random arena.\n        ranked = sorted(((evaluate(p, generation_seed)[0], p)
-                         for p in candidates), key=lambda item: item[0], reverse=True)
+        # Keep the fitness seed set fixed across generations. Otherwise a candidate
+        # can appear better merely because it received an easier random arena.
+        ranked = sorted(
+            ((evaluate(p, generation_seed)[0], p) for p in candidates),
+            key=lambda item: item[0], reverse=True,
+        )
         if ranked[0][0] > best_fitness:
             best_fitness, best = ranked[0]
         if generation == 1 or generation % 5 == 0 or generation == args.generations:
