@@ -171,7 +171,7 @@ void trainer_ai_adjust_goal(game_data* gdata, int player_id,
       double d = sqrt(fx * fx + fy * fy);
       if (d < nearest_food) {
         nearest_food = d;
-        food_bearing = atan2(fy, fx) - base_angle;
+        food_bearing = atan2(fy, fx) - me->ang;
       }
     }
     food_bearing = atan2(sin(food_bearing), cos(food_bearing));
@@ -182,7 +182,7 @@ void trainer_ai_adjust_goal(game_data* gdata, int player_id,
       snake* other = gdata->data.snakes + si;
       if (other == me || other->dead) continue;
       double rx = other->xx - me->xx, ry = other->yy - me->yy;
-      double rel = atan2(ry, rx) - base_angle;
+      double rel = atan2(ry, rx) - me->ang;
       rel = atan2(sin(rel), cos(rel));
       double clearance = sqrt(rx * rx + ry * ry) - own_width -
                          14.6 * fmax(1.0, other->sc);
@@ -194,7 +194,7 @@ void trainer_ai_adjust_goal(game_data* gdata, int player_id,
         (float)sin(food_bearing), (float)cos(food_bearing),
         (float)fmin(1.0, nearest_food / 100.0),
         (float)fmin(1.0, fmax(0.0, wall_clearance) / 40.0),
-        (float)sin(base_angle), (float)cos(base_angle),
+        (float)sin(me->ang), (float)cos(me->ang),
         (float)left_danger, (float)right_danger
     };
     float neural_output[3];
