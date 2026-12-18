@@ -1,18 +1,23 @@
 name: Build Wyrm AI Trainer APK
-# Rebuild latest trainer selector and in-game toggle changes.
 
 on:
   workflow_dispatch:
   push:
     branches:
-      - feature/treinador-ia-v860-build
+      - feature/treinador-ia-neural-apk
     paths:
       - 'app/src/**'
+      - 'tools/**'
       - 'android/**'
       - 'build.py'
       - '.github/workflows/treinador-ia-apk.yml'
 
+concurrency:
+  group: wyrm-ai-trainer-${{ github.ref }}
+  cancel-in-progress: true
+
 permissions:
+  actions: read
   contents: read
 
 jobs:
@@ -49,6 +54,27 @@ jobs:
           test -n "$SLANGC"
           echo "$(dirname "$SLANGC")" >> "$GITHUB_PATH"
 
+      - name: Restore previous neural training
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p artifacts/previous
+          PREVIOUS_RUN="$(gh run list --workflow treinador-ia-apk.yml --status success --limit 1 --json databaseId --jq '.[0].databaseId // empty')"
+          if [ -n "$PREVIOUS_RUN" ]; then
+            gh run download "$PREVIOUS_RUN" --name Wyrm-Neural-Policy-Experimental --dir artifacts/previous || true
+          fi
+
+      - name: Train experimental neural policy (isolated simulator)
+        run: python3 tools/train_neural_policy.py --generations 40 --population 24 --output artifacts/wyrm-neural-policy.json --header app/src/game/trainer_ai_policy.h --resume artifacts/previous/wyrm-neural-policy.json
+
+      - name: Upload experimental neural model
+        uses: actions/upload-artifact@v4
+        with:
+          name: Wyrm-Neural-Policy-Experimental
+          path: artifacts/wyrm-neural-policy.json
+          if-no-files-found: error
+          retention-days: 90
+
       - name: Compile Vulkan shaders
         run: python3 build.py 2
 
@@ -57,13 +83,13 @@ jobs:
         run: |
           chmod +x gradlew
           ./gradlew --no-daemon :app:assembleDebug \
-            -PWYRM_VERSION_CODE=861 \
-            -PWYRM_VERSION_NAME=8.6.1
+            -PWYRM_VERSION_CODE=908 \
+            -PWYRM_VERSION_NAME=9.0.8
 
       - name: Upload test APK
         uses: actions/upload-artifact@v4
         with:
-          name: Wyrm-AI-Trainer-v8.6-debug
+          name: Wyrm-AI-Trainer-debug
           path: android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 14
