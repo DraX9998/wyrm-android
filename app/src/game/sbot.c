@@ -455,10 +455,23 @@ static void gather(game_data* gdata) {
 static bool dodge(game_data* gdata) {
   gather(gdata);
   if (B.se_n == 0) return false;
+
+  /*
+   * The large NTL danger circle is useful for collecting nearby objects, but
+   * it is much larger than the snake's collision body. Using it as a hard
+   * retreat trigger makes the bot abandon a parallel "coladao" line even
+   * when the head is not actually on a collision course.
+   *
+   * For retreat decisions, use a tight head/body clearance with a modest
+   * reaction margin. This keeps the head protected while allowing the body
+   * to travel close alongside another snake.
+   */
+  circ head_hitbox = rcirc(B.hx + B.fx, B.hy + B.fy, B.radius * 1.10);
   for (int i = 0; i < B.se_n; i++) {
     cpt* p = B.se + i;
     hit h;
-    if (circles_touch(B.ne, rcirc(p->x, p->y, p->r), &h) && in_front(h)) {
+    circ obstacle = rcirc(p->x, p->y, p->r * 1.10);
+    if (circles_touch(head_hitbox, obstacle, &h) && in_front(h)) {
       B.boost = p->si >= 0 && p->head && gdata->data.snakes[p->si].sp > 10.0f;
       avoid(h);
       return true;
