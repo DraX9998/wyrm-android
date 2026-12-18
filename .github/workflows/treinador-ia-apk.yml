@@ -17,6 +17,7 @@ concurrency:
   cancel-in-progress: true
 
 permissions:
+  actions: read
   contents: read
 
 jobs:
@@ -53,8 +54,18 @@ jobs:
           test -n "$SLANGC"
           echo "$(dirname "$SLANGC")" >> "$GITHUB_PATH"
 
+      - name: Restore previous neural training
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p artifacts/previous
+          PREVIOUS_RUN="$(gh run list --workflow treinador-ia-apk.yml --status success --limit 1 --json databaseId --jq '.[0].databaseId // empty')"
+          if [ -n "$PREVIOUS_RUN" ]; then
+            gh run download "$PREVIOUS_RUN" --name Wyrm-Neural-Policy-Experimental --dir artifacts/previous || true
+          fi
+
       - name: Train experimental neural policy (isolated simulator)
-        run: python3 tools/train_neural_policy.py --generations 40 --population 24 --output artifacts/wyrm-neural-policy.json --header app/src/game/trainer_ai_policy.h
+        run: python3 tools/train_neural_policy.py --generations 40 --population 24 --output artifacts/wyrm-neural-policy.json --header app/src/game/trainer_ai_policy.h --resume artifacts/previous/wyrm-neural-policy.json
 
       - name: Upload experimental neural model
         uses: actions/upload-artifact@v4
@@ -62,7 +73,7 @@ jobs:
           name: Wyrm-Neural-Policy-Experimental
           path: artifacts/wyrm-neural-policy.json
           if-no-files-found: error
-          retention-days: 14
+          retention-days: 90
 
       - name: Compile Vulkan shaders
         run: python3 build.py 2
