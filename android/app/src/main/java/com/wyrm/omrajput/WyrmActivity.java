@@ -593,6 +593,15 @@ public final class WyrmActivity extends SDLActivity {
         }
     }
 
+    /** Re-request the fastest supported refresh rate when Android restores the app window. */
+    @Override
+    public void onWindowFocusChanged(boolean hasFocus) {
+        super.onWindowFocusChanged(hasFocus);
+        if (hasFocus) {
+            enableHighPerformanceDisplay();
+        }
+    }
+
     /* Background play (OM, 2026-10-13): out of sight, the engine stops drawing
      * and keeps the match running; the service keeps the phone awake for it. */
     @Override
