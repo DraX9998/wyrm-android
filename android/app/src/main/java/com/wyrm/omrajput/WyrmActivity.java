@@ -553,10 +553,24 @@ public final class WyrmActivity extends SDLActivity {
         super.onResume();
         if (gameMode != null) gameMode.onResume();
         com.wyrm.omrajput.data.WyrmPerformance.INSTANCE.onResume(this);
+        requestDisplayFrameRate();
+        pushEngineFramePolicy();
+        watchDisplayRate();
         com.wyrm.omrajput.data.DropWatch.watchNetwork(this, true);
         if (overlay != null) overlay.onActivityResumed();
         if (updateManager != null) {
             updateManager.resumePendingInstall();
+        }
+    }
+
+    /** Re-request the selected display rate when Android gives the game window focus. */
+    @Override
+    public void onWindowFocusChanged(boolean hasFocus) {
+        super.onWindowFocusChanged(hasFocus);
+        if (hasFocus) {
+            requestDisplayFrameRate();
+            pushEngineFramePolicy();
+            watchDisplayRate();
         }
     }
 
@@ -1125,6 +1139,12 @@ public final class WyrmActivity extends SDLActivity {
         frameRateHandler.removeCallbacks(frameRateRequest);
         frameRateHandler.post(frameRateRequest);
         watchDisplayRate();
+    }
+
+    private void requestDisplayFrameRate() {
+        frameRateTries = 0;
+        frameRateHandler.removeCallbacks(frameRateRequest);
+        frameRateHandler.post(frameRateRequest);
     }
 
     private int framePolicyCap;
