@@ -1,4 +1,4 @@
-name: Build Wyrm 8.3.0 90Hz Test APK
+name: Build Wyrm 8.3.0 90Hz Login-Free Test APK
 
 on:
   workflow_dispatch:
@@ -54,7 +54,7 @@ jobs:
       - name: Compile Vulkan shaders
         run: python3 build.py 2
 
-      - name: Build Wyrm 8.3.0 debug APK
+      - name: Build Wyrm 8.3.0 login-free debug APK
         working-directory: android
         run: |
           chmod +x gradlew
