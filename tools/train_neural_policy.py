@@ -158,8 +158,11 @@ def main() -> None:
     for generation in range(1, args.generations+1):
         candidates = [best] + [mutate(best, rng, max(0.04, 0.22*(1-generation/(args.generations+2))))
                                for _ in range(args.population-1)]
-        ranked = sorted(((evaluate(p, args.seed+generation*1000+i)[0], p)
-                         for i, p in enumerate(candidates)), key=lambda item: item[0], reverse=True)
+        # Evaluate every candidate on identical seeds so level difficulty does not
+        # decide which weights survive a generation.
+        generation_seed = args.seed + generation * 1000
+        ranked = sorted(((evaluate(p, generation_seed)[0], p)
+                         for p in candidates), key=lambda item: item[0], reverse=True)
         if ranked[0][0] > best_fitness:
             best_fitness, best = ranked[0]
         if generation == 1 or generation % 5 == 0 or generation == args.generations:
@@ -168,6 +171,8 @@ def main() -> None:
                   f"eval_score={avg_score:.3f} food={avg_food:.2f} steps={avg_steps:.1f}")
 
     avg_score, avg_food, avg_steps = evaluate(best, args.seed+990000, episodes=32)
+    baseline = new_policy(random.Random(args.seed + 1234567))
+    base_score, base_food, base_steps = evaluate(baseline, args.seed+990000, episodes=32)
     payload = {
         "format": "wyrm-neural-policy-v1",
         "description": "Experimental policy trained in an isolated snake-like simulator and compiled into the Wyrm Android steering policy; simulator-to-live-game transfer still requires gameplay validation.",
@@ -176,6 +181,8 @@ def main() -> None:
                      "population": args.population, "best_fitness": best_fitness},
         "evaluation": {"episodes": 32, "average_score": avg_score,
                        "average_food": avg_food, "average_steps": avg_steps},
+        "random_baseline": {"episodes": 32, "average_score": base_score,
+                            "average_food": base_food, "average_steps": base_steps},
         "weights": best,
     }
     out = Path(args.output)
