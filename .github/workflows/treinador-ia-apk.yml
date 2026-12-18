@@ -12,6 +12,10 @@ on:
       - 'build.py'
       - '.github/workflows/treinador-ia-apk.yml'
 
+concurrency:
+  group: wyrm-ai-trainer-${{ github.ref }}
+  cancel-in-progress: true
+
 permissions:
   contents: read
 
